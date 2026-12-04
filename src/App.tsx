@@ -47,6 +47,7 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const titleInputRef = useRef<HTMLInputElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
 
   const todayLabel = useMemo(() => formatTodayLabel(), []);
@@ -69,6 +70,29 @@ export default function App() {
         window.clearTimeout(noticeTimerRef.current);
       }
     };
+  }, []);
+
+  /** Focus the search input when pressing '/' outside form fields */
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      const tagName = target?.tagName;
+      if (
+        tagName === 'INPUT' ||
+        tagName === 'TEXTAREA' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   /** Scroll to and focus the task creation input */
@@ -297,11 +321,13 @@ export default function App() {
                   aria-hidden="true"
                 />
                 <input
+                  ref={searchInputRef}
                   type="search"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Search tasks..."
+                  placeholder="Search tasks... (press /)"
                   aria-label="Search tasks by title or description"
+                  aria-keyshortcuts="/"
                   className="w-full min-h-10 rounded-lg border border-slate-200 bg-white pl-9 pr-8 py-2 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 focus:outline-none transition-colors"
                 />
                 {searchQuery && (
